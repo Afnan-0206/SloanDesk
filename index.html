@@ -3,25 +3,21 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>SloanDesk — The Offline Open-Source AI Lazy Suite for Developers</title>
-  <meta name="description" content="Never do today what open-source AI can do while you nap. 100% offline, local open-weight AI suite celebrating International Sloth Day for Hacktoberfest 2026.">
+  <title>SloanDesk — a calmer developer desk</title>
+  <meta name="description" content="A browser-based desk for creating and reviewing developer productivity drafts.">
   <meta name="keywords" content="Hacktoberfest, Open Source AI, DevChallenge, Local AI, Sloth Day, Transformers.js, Ollama, Offline AI, WebGPU">
   <meta name="author" content="SloanDesk Team">
 
   <!-- Open Graph -->
   <meta property="og:title" content="SloanDesk — The Offline Open-Source AI Lazy Suite for Developers">
-  <meta property="og:description" content="Channel your inner sloth. Automate unread chat digests, standups, decliner emails, clutter triage, and ambient zen entirely on your local machine with open-source AI.">
+  <meta property="og:description" content="Channel your inner sloth. Draft chat summaries, standups, replies and file plans in browser-based tools.">
   <meta property="og:type" content="website">
   <meta property="og:image" content="assets/sloan_mascot.jpg">
 
   <!-- Favicon -->
   <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🦥</text></svg>">
 
-  <!-- Google Fonts -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Outfit:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-
+  <!-- System fonts keep the desk's presentation self-contained. -->
   <link rel="stylesheet" href="index.css">
 </head>
 <body>
@@ -39,7 +35,7 @@
       </span>
       <span class="announcement-badge-offline">
         <span class="status-dot-pulse"></span>
-        100% Air-Gapped Local Inference
+        Local rule-based demo
       </span>
     </div>
   </header>
@@ -57,7 +53,7 @@
             <span class="brand-name">SloanDesk</span>
             <span class="brand-version">v1.0 • Open AI</span>
           </div>
-          <span class="brand-tagline">The Executive Sloth AI Suite</span>
+          <span class="brand-tagline">A calmer developer desk</span>
         </div>
       </div>
 
@@ -66,19 +62,19 @@
         <div class="engine-selector-box" id="engine-selector-box">
           <label for="ai-engine-select" class="engine-label">
             <span class="engine-icon" id="engine-status-icon">⚡</span>
-            <span>AI Core:</span>
+            <span>Engine options:</span>
           </label>
-          <select id="ai-engine-select" class="engine-select" title="Choose local inference mode">
-            <option value="browser-transformer">Xenova / Transformers.js (In-Browser WebGPU/WASM)</option>
-            <option value="ollama-local">Ollama Local API (localhost:11434 - Llama 3 / Mistral)</option>
-            <option value="instant-sloth" selected>Instant Sloth Neural Engine (Zero-Latency Local)</option>
+          <select id="ai-engine-select" class="engine-select" title="Options are experimental; default is local rules">
+            <option value="browser-transformer">Transformers.js option (experimental)</option>
+            <option value="ollama-local">Ollama (connection check)</option>
+            <option value="instant-sloth" selected>Local rule-based draft</option>
           </select>
         </div>
 
-        <div class="sloth-meter-pill" id="sloth-energy-pill" title="Current cognitive energy conserved">
+        <div class="sloth-meter-pill" id="sloth-energy-pill" title="Illustrative activity indicator; not measured energy">
           <span class="meter-icon">🦥</span>
           <div class="meter-info">
-            <span class="meter-label">Energy Saved</span>
+            <span class="meter-label">Demo activity</span>
             <span class="meter-val" id="sloth-energy-percent">94%</span>
           </div>
           <div class="mini-progress-bar">
@@ -102,38 +98,36 @@
           <div class="hero-left">
             <div class="hero-chips">
               <span class="chip chip-sloth">🦥 Channel Your Inner Sloth</span>
-              <span class="chip chip-privacy">🛡️ Zero Cloud • Zero Telemetry</span>
-              <span class="chip chip-free">💸 $0.00 Running Cost</span>
+              <span class="chip chip-privacy">🛡️ Local default mode</span>
+              <span class="chip chip-free">Review before use</span>
             </div>
             <h1 class="hero-title">
-              Do Less. Achieve More. <br>
-              <span class="text-gradient">Let Open-Source AI Carry the Weight.</span>
+              A calmer desk. <br>
+              <span class="text-gradient">Draft first, act when ready.</span>
             </h1>
             <p class="hero-subtitle">
-              Sloths move at their own rhythm, conserve calories, and never overcommit. 
-              <strong>SloanDesk</strong> is an offline-first AI cockpit that handles tedious morning chat floods, 
-              writes your daily standups, deflects unnecessary meetings, organizes folder clutter, and puts you into deep focus.
+              Choose a tool below, paste a sample or your own non-sensitive text, then review the draft before copying it. <strong>SloanDesk</strong> can format a standup, triage chat, suggest a reply, plan a file organization or play ambient sound. Nothing is sent or moved automatically.
             </p>
 
             <div class="hero-stats-row">
               <div class="stat-item">
                 <span class="stat-number" id="stat-minutes-saved">48m</span>
-                <span class="stat-desc">Daily Effort Saved</span>
+                <span class="stat-desc">Illustrative minutes</span>
               </div>
               <div class="stat-divider"></div>
               <div class="stat-item">
-                <span class="stat-number">100%</span>
-                <span class="stat-desc">Air-Gapped Privacy</span>
+                <span class="stat-number">Local</span>
+                <span class="stat-desc">Default mode</span>
               </div>
               <div class="stat-divider"></div>
               <div class="stat-item">
-                <span class="stat-number">0 ms</span>
-                <span class="stat-desc">Cloud Roundtrips</span>
+                <span class="stat-number">Review</span>
+                <span class="stat-desc">Before using drafts</span>
               </div>
               <div class="stat-divider"></div>
               <div class="stat-item">
                 <span class="stat-number">5</span>
-                <span class="stat-desc">Lazy Automations</span>
+                <span class="stat-desc">Focused tools</span>
               </div>
             </div>
           </div>
@@ -210,7 +204,7 @@
             <span class="module-badge">Module 1 • Lazy Reading</span>
             <h2 class="module-title">The Morning Chaos Condenser</h2>
             <p class="module-desc">
-              Don't waste 20 minutes wading through 99+ unread Discord, Slack, or email messages. Paste the flood here, and Sloan's local open-source AI will extract the 2-sentence truth, flag if anyone actually needs you, and draft painless canned responses.
+              Paste a conversation or use the example. The local heuristic suggests a digest and actions; verify the draft against the original before replying.
             </p>
           </div>
           <div class="module-header-actions">
@@ -267,7 +261,7 @@ Example:
               <div class="empty-state" id="digest-empty-state">
                 <span class="empty-emoji">💤</span>
                 <p>Paste messages on the left or click <strong>Load Sample Chaos</strong>, then hit Condense.</p>
-                <span class="empty-hint">Runs 100% locally on your machine with zero server calls.</span>
+                <span class="empty-hint">Default mode uses browser rules; generated suggestions are drafts.</span>
               </div>
 
               <div class="digest-results-content hidden" id="digest-results-content">
@@ -761,7 +755,7 @@ node_modules_tarball.tar.gz"></textarea>
           </span>
         </div>
         <div class="footer-right">
-          <span class="footer-badge">100% Client-Side Privacy</span>
+          <span class="footer-badge">Local-default demo</span>
           <span class="footer-link-group">
             <a href="https://dev.to/sloan" target="_blank" rel="noopener">Meet Sloan on DEV</a> •
             <a href="https://dev.to/challenges/hf26" target="_blank" rel="noopener">HF26 Challenge Hub</a>
