@@ -586,23 +586,32 @@ function initClutterModule() {
   }
 }
 
-function runClutterTamer(rawText) {
-  const files = rawText.split('\n').map(f => f.trim()).filter(f => f.length > 0);
-  const tableBody = document.getElementById('triage-table-body');
-  tableBody.innerHTML = '';
+function buildClutterPlan(rawText) {
+  const files = String(rawText).split(/\r?\n/).map(f => f.trim()).filter(Boolean);
+  const entries = [];
+  const warnings = [];
+  const sources = new Set();
+  const destinations = new Set();
+  const quote = value => "'" + value.replace(/'/g, "''") + "'";
+  const validName = value => value.length > 0 && value.length <= 255 &&
+    !/[<>:"/\\|?*\x00-\x1f]/.test(value) && !/[. ]$/.test(value) &&
+    !/^(CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])(?:\.|$)/i.test(value) &&
+    value !== '.' && value !== '..';
 
-  const pwshLines = ['# SloanDesk Auto-Triage PowerShell Script', '# Run in your target messy directory:'];
-  
   files.forEach(file => {
+    if (!validName(file)) {
+      warnings.push('Skipped non-portable or non-local filename: ' + file);
+      return;
+    }
     const extMatch = file.match(/\.([a-z0-9]+)$/i);
     const ext = extMatch ? extMatch[1].toLowerCase() : 'misc';
-    
     let targetDir = 'Documents';
-    let cleanName = file.toLowerCase()
-      .replace(/\s+/g, '_')
-      .replace(/[\(\)]/g, '')
-      .replace(/_+/g, '_');
-
+    const cleanName = file.toLowerCase()
+      .replace(/\s+/g, '_').replace(/[\(\)]/g, '').replace(/_+/g, '_');
+    if (!validName(cleanName)) {
+      warnings.push('Skipped invalid normalized filename: ' + file);
+      return;
+    }
     if (['png', 'jpg', 'jpeg', 'webp', 'svg'].includes(ext)) {
       targetDir = file.toLowerCase().includes('screenshot') ? 'Screenshots/2026' : 'Images';
     } else if (['pdf', 'docx', 'xlsx', 'pptx'].includes(ext)) {
@@ -614,26 +623,66 @@ function runClutterTamer(rawText) {
     } else if (['mp4', 'mov', 'mkv'].includes(ext)) {
       targetDir = 'Recordings';
     }
-
-    // Add table row
-    const tr = document.createElement('tr');
-    tr.innerHTML = `
-      <td>${escapeHtml(file)}</td>
-      <td style="color: #38bdf8;">${escapeHtml(cleanName)}</td>
-      <td><span class="badge-tag">/${escapeHtml(targetDir)}/</span></td>
-    `;
-    tableBody.appendChild(tr);
-
-    pwshLines.push(`New-Item -ItemType Directory -Force -Path "${targetDir}" | Out-Null; Move-Item -LiteralPath "${file}" -Destination "${targetDir}/${cleanName}"`);
+    const destination = targetDir + '/' + cleanName;
+    if (sources.has(file.toLowerCase()) || destinations.has(destination.toLowerCase())) {
+      warnings.push('Skipped duplicate or destination collision: ' + file);
+      return;
+    }
+    sources.add(file.toLowerCase());
+    destinations.add(destination.toLowerCase());
+    entries.push({ file, cleanName, targetDir, destination });
   });
+  const pwshLines = [
+    '# SloanDesk Auto-Triage PowerShell Script',
+    '# Run from the folder containing the listed files.',
+    '# Default: preview only. Review the plan, then run with -Apply to move.',
+    'param([switch]$Apply)',
+    "$ErrorActionPreference = 'Stop'"
+  ];
+  for (const { file, destination, targetDir } of entries) {
+    const source = './' + file;
+    const target = './' + destination;
+    pwshLines.push(
+      `if (-not (Test-Path -LiteralPath ${quote(source)} -PathType Leaf)) { Write-Warning ${quote('Missing source: ' + file)} }`,
+      `elseif (Test-Path -LiteralPath ${quote(target)}) { Write-Warning ${quote('Destination already exists: ' + destination)} }`,
+      `elseif ($Apply) { New-Item -ItemType Directory -Force -Path ${quote('./' + targetDir)} | Out-Null; Move-Item -LiteralPath ${quote(source)} -Destination ${quote(target)} -ErrorAction Stop }`,
+      `else { Write-Output ${quote('Would move: ' + file + ' -> ' + destination)} }`
+    );
+  }
+  return { entries, warnings, script: pwshLines.join('\n') };
+}
 
-  document.getElementById('clutter-script-output').innerText = pwshLines.join('\n');
-  
+function runClutterTamer(rawText) {
+  const plan = buildClutterPlan(rawText);
+  const tableBody = document.getElementById('triage-table-body');
+  tableBody.innerHTML = '';
+  for (const { file, cleanName, targetDir } of plan.entries) {
+    const tr = document.createElement('tr');
+    const sourceCell = document.createElement('td');
+    sourceCell.textContent = file;
+    const normalizedCell = document.createElement('td');
+    normalizedCell.style.color = '#38bdf8';
+    normalizedCell.textContent = cleanName;
+    const targetCell = document.createElement('td');
+    const badge = document.createElement('span');
+    badge.className = 'badge-tag';
+    badge.textContent = '/' + targetDir + '/';
+    targetCell.appendChild(badge);
+    tr.append(sourceCell, normalizedCell, targetCell);
+    tableBody.appendChild(tr);
+  }
+  for (const warning of plan.warnings) {
+    const tr = document.createElement('tr');
+    const cell = document.createElement('td');
+    cell.colSpan = 3;
+    cell.textContent = warning;
+    tr.appendChild(cell);
+    tableBody.appendChild(tr);
+  }
+  document.getElementById('clutter-script-output').innerText = plan.script;
   document.getElementById('clutter-empty-state').classList.add('hidden');
   document.getElementById('clutter-results-content').classList.remove('hidden');
-
-  recordEnergySaved(18);
-  showToast(`Organized ${files.length} files without lifting a finger!`);
+  showToast('Planned ' + plan.entries.length + ' files; preview only. Review skipped entries and the script.');
 }
 
 // =============================================================================
