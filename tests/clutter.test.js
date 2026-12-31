@@ -34,3 +34,10 @@ test('skips normalized destination collisions and duplicates', () => {
   assert.equal(result.entries.length, 1);
   assert.equal(result.warnings.length, 2);
 });
+
+test('preserves meaningful filename whitespace and rejects ambiguous quoting', () => {
+  const result = plan("trailing.txt \n lead.txt\nsmart’quote.txt\nsmart“quote.txt\nvisually\u202eambiguous.txt");
+  assert.deepEqual(result.entries.map(e => e.file), [' lead.txt']);
+  assert.equal(result.warnings.length, 4);
+  assert.ok(result.script.includes("'./ lead.txt'"));
+});

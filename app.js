@@ -587,14 +587,14 @@ function initClutterModule() {
 }
 
 function buildClutterPlan(rawText) {
-  const files = String(rawText).split(/\r?\n/).map(f => f.trim()).filter(Boolean);
+  const files = String(rawText).split(/\r?\n/).filter(f => f.trim().length > 0);
   const entries = [];
   const warnings = [];
   const sources = new Set();
   const destinations = new Set();
   const quote = value => "'" + value.replace(/'/g, "''") + "'";
   const validName = value => value.length > 0 && value.length <= 255 &&
-    !/[<>:"/\\|?*\x00-\x1f]/.test(value) && !/[. ]$/.test(value) &&
+    !/[<>:"/\\|?*\x00-\x1f\u2018-\u201f\u202a-\u202e\u2066-\u2069]/.test(value) && !/[. ]$/.test(value) &&
     !/^(CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])(?:\.|$)/i.test(value) &&
     value !== '.' && value !== '..';
 
