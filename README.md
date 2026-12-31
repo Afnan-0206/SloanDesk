@@ -1,136 +1,37 @@
-# 🦥 SloanDesk — The Offline Open-Source AI Lazy Suite for Developers
+# SloanDesk — a calmer desk for developers
 
-> *"Never do today what open-source AI can do while you nap."*
+SloanDesk is a browser-based developer productivity demo. Paste a messy conversation, Git log, meeting request or file list into focused tools and get a draft to review. It was created for the 2026 DEV Hacktoberfest “Slow & Steady” challenge.
 
-A local-first, air-gapped productivity cockpit celebrating **International Sloth Day** and built for the **Hacktoberfest Open-Source AI Challenge: Week 3 & 4 (Slow and Steady)** on [DEV Community](https://dev.to/challenges/hf26).
+## Explore the desk
 
-![SloanDesk Hero](assets/sloan_mascot.jpg)
+| Tool | What it can do |
+|---|---|
+| Conversation condenser | Heuristic chat triage and canned response suggestions |
+| Standup generator | Format commit fragments into a standup draft |
+| Diplomatic decliner | Draft editable responses to requests |
+| Folder clutter tamer | Categorize names and propose a PowerShell script; review it before any filesystem action |
+| Sloth sanctuary | Optional browser-generated ambient sound and a sample story |
 
----
+The standard mode is local rule-based generation, not guaranteed live AI inference. Suggestions can be generic or wrong; verify them against the input before sending. The engine options and local daemon connection indication do not establish that a particular output came from a live model. The default UI uses local system fonts; optional engine options may involve a local daemon, and no strict air-gap guarantee is made. Estimated “time saved” indicators are illustrative rather than measured usage statistics.
 
-## 💡 What is SloanDesk?
+## Run locally
 
-Sloths move at their own rhythm, conserve energy, avoid unnecessary drama, and [even help moderate DEV](https://dev.to/sloan). 
+This is a static HTML/CSS/JavaScript app; no backend or keys are required for the standard mode.
 
-As software developers, we expend tremendous cognitive fuel on daily logistical chores:
-1. Sifting through 99+ unread Slack/Discord messages just to answer: *"Do I actually need to do anything, or can I stay asleep?"*
-2. Writing daily standups before our morning coffee kicks in.
-3. Drafting politically correct emails to decline 45-minute meetings that should have been 2-line async messages.
-4. Letting cluttered downloads and screenshots pile up on our Desktop because sorting them takes manual effort.
-
-**SloanDesk** channels your inner sloth and automates all of this—running **100% locally on your machine with open-source AI**.
-
----
-
-## 🚀 Key Features
-
-| Module | What It Does | Energy & Time Saved |
-|---|---|---|
-| **💬 The Morning Chaos Condenser** | Ingests unread chat & email floods, detects if you are directly tasked, extracts a 2-line bottom line, and drafts 1-click diplomatic replies. | ~15 min / day |
-| **🚀 The 10-Second Standup Generator** | Parses raw `git log --oneline` commits and fragments into an impressive Agile standup (Yesterday / Today / Blockers) in Senior or Sloth persona. | ~10 min / day |
-| **🛡️ The Diplomatic Decliner** | Deflects pointless syncs, scope creep, and late-Friday fires with 3 tailored diplomatic deflection variations. | ~12 min / day |
-| **🗂️ The Folder Clutter Tamer** | Categorizes and cleans messy directories into structured folders with automated PowerShell & Bash script generation. | ~11 min / day |
-| **🌿 The Sloth Sanctuary** | Real-time procedural ambient soundscape synthesized via the **Web Audio API** (Rainforest pink noise, 432Hz alpha binaural waves, canopy breeze, lofi drone) + offline bedtime story generator. | Pure Zen |
-
----
-
-## 🏗️ System Architecture
-
-```mermaid
-graph TD
-    A["User Input / Raw Clutter"] --> B["SloanDesk UI (Vanilla HTML5 & CSS3 Glassmorphism)"]
-    
-    subgraph "Local-First Open AI Execution Layer"
-        B --> C{"AI Core Engine Selector"}
-        C -->|In-Browser WebGPU/WASM| D["Transformers.js (Quantized ONNX Open-Weights)"]
-        C -->|Local Daemon (localhost:11434)| E["Ollama Bridge (Llama 3 / Mistral / Qwen)"]
-        C -->|Instant Sloth (Zero Latency)| F["Local NLP Intent & Pattern Synthesizer"]
-    end
-
-    subgraph "Client-Side Zero-Asset Synthesis"
-        B --> G["Web Audio API Engine"]
-        G --> H["Pink Noise Filter (Rain)"]
-        G --> I["Brownian Oscillator (Canopy Breeze)"]
-        G --> J["432Hz Detuned Sine Pair (Alpha Waves)"]
-        G --> K["Warm Harmonic Drone (Lofi Sub-Sine)"]
-    end
-
-    D --> L["Structured Sloth Output"]
-    E --> L
-    F --> L
-
-    L --> M["1-Click Clipboard Export & Automation Scripts"]
-```
-
----
-
-## 🛡️ Why Open Innovation Matters
-
-1. **Air-Gapped & Offline:** Whether on an airplane, in a train tunnel, or off-grid in a cabin, SloanDesk requires **zero internet connection**. Everything runs on your laptop hardware.
-2. **Absolute Privacy:** Internal company chat dumps, unreleased git commits, and personal financial filenames **never touch a third-party server**. Zero telemetry, zero tracking.
-3. **Zero Running Cost ($0.00):** Closed proprietary APIs charge per token and cut you off when credit expires. Open-weight AI costs nothing to run forever.
-4. **Model Freedom:** Easily connect any local open-weight model through Ollama (`llama3.2`, `mistral`, `smollm`, `phi3`) or in-browser WASM without vendor lock-in.
-
----
-
-## 🏃 Quick Start (Run Locally in 10 Seconds)
-
-SloanDesk is built with zero cumbersome build steps. You don't even need to install heavy npm dependencies!
-
-### Option A: Direct Browser Preview
-Simply double-click `index.html` in your file explorer, or run with any lightweight server:
-
-```bash
-# Using Python (built into Windows/Mac/Linux)
+```sh
 python -m http.server 3000
-
-# Or using Node
-npx serve .
 ```
 
-Open `http://localhost:3000` in any modern web browser.
+Open `http://localhost:3000`. Choose a tool, use the supplied sample or paste non-sensitive input, and review the generated result. It does not automatically send messages or move files. Never execute an unreviewed generated script.
 
-### Option B: Optional Local Ollama Acceleration
-If you have [Ollama](https://ollama.com/) installed and want local LLM acceleration:
+## Source and verification
 
-```bash
-ollama run llama3.2
-```
+- `index.html` — application structure, tool navigation and inputs.
+- `index.css` — responsive desk styling.
+- `app.js` — local feature implementations and Web Audio logic.
+- `test_suite.js` — historical sample checks, not a complete production test suite.
+- `npm test` runs the actual-source clutter-planning regressions introduced in [pull request #1](https://github.com/Afnan-0206/SloanDesk/pull/1). The generated script defaults to preview; it requires explicit `-Apply` to move files. Review the script and use a regular folder you control without concurrent changes. The generated script rejects reparse-point paths and does not overwrite an existing destination. On Windows, the test suite also runs PowerShell against synthetic temporary files to verify preview, apply, existing-destination preservation and junction rejection; this runtime test is skipped on other platforms.
 
-SloanDesk will automatically discover and connect to your local Ollama daemon at `http://localhost:11434`.
+For basic local verification use `node --check app.js` and open the app at desktop/mobile widths; check every output and optional audio controls. The app is a demo, not an autonomous agent or a guarantee of safe script execution.
 
----
-
-## ⚡ Deploy to Cloudflare Pages (Instant Edge Hosting)
-
-SloanDesk is 100% pre-configured for Cloudflare Pages with `_headers`, `_redirects`, and `wrangler.toml`:
-
-### Via Cloudflare Dashboard (Continuous Deployment):
-1. Go to the [Cloudflare Dashboard](https://dash.cloudflare.com/) ➔ **Workers & Pages** ➔ **Create application** ➔ **Pages** ➔ **Connect to Git**.
-2. Select repository: `https://github.com/Afnan-0206/SloanDesk`.
-3. Set build configuration:
-   - **Framework preset:** `None`
-   - **Build command:** (leave empty)
-   - **Build output directory:** `.`
-4. Click **Save and Deploy**. Your site will be live at `https://sloandesk.pages.dev` with global Cloudflare edge caching!
-
-### Via Wrangler CLI:
-```bash
-npm run deploy:cf
-```
-
----
-
-## ☁️ Deploy to Render
-
-SloanDesk also includes a turnkey `render.yaml` specification for Render:
-
-1. Push your repository to GitHub: `https://github.com/Afnan-0206/SloanDesk`.
-2. Go to [Render Dashboard](https://dashboard.render.com/) -> **Blueprints**.
-3. Connect your repository. Render will automatically detect `render.yaml` and deploy!
-
----
-
-## 📄 License
-
-MIT License — Copyright (c) 2026 SloanDesk Team. Feel free to use, modify, and sleep in peace! 🦥
+Original contest documentation: [CHALLENGE_README.md](CHALLENGE_README.md) and [SUBMISSION.md](SUBMISSION.md). License: [MIT](LICENSE).
