@@ -637,16 +637,53 @@ function buildClutterPlan(rawText) {
     '# Run from the folder containing the listed files.',
     '# Default: preview only. Review the plan, then run with -Apply to move.',
     'param([switch]$Apply)',
-    "$ErrorActionPreference = 'Stop'"
+    "$ErrorActionPreference = 'Stop'",
+    '# Use only a regular filesystem folder you control; do not modify it concurrently.',
+    '$location = Get-Location',
+    "if ($location.Provider.Name -ne 'FileSystem') { throw 'Run in a filesystem folder.' }",
+    '$root = $location.ProviderPath',
+    'function Get-TriageItem([string]$Path) {',
+    '  try { return Get-Item -LiteralPath $Path -Force -ErrorAction Stop }',
+    '  catch [System.Management.Automation.ItemNotFoundException] { return $null }',
+    '}',
+    'function Assert-TriageDirectory([string]$Path) {',
+    '  $item = Get-TriageItem $Path',
+    "  if ($null -eq $item -or -not $item.PSIsContainer -or ($item.Attributes -band [IO.FileAttributes]::ReparsePoint)) { throw ('Unsafe directory: ' + $Path) }",
+    '}',
+    '# Reject links/junctions in the working root and its ancestors.',
+    'for ($ancestor = [IO.DirectoryInfo]::new($root); $null -ne $ancestor; $ancestor = $ancestor.Parent) { Assert-TriageDirectory $ancestor.FullName }',
+    'function Test-TriageDirectory([string]$RelativeDirectory, [switch]$Create) {',
+    '  $current = $root',
+    "  foreach ($part in ($RelativeDirectory -split '/')) {",
+    '    $current = [IO.Path]::Combine($current, $part)',
+    '    $item = Get-TriageItem $current',
+    '    if ($null -eq $item) {',
+    '      if (-not $Create) { return }',
+    '      [IO.Directory]::CreateDirectory($current) | Out-Null',
+    '    }',
+    '    Assert-TriageDirectory $current',
+    '  }',
+    '}',
+    'function Invoke-TriageFile([string]$Source, [string]$Directory, [string]$Name) {',
+    '  $sourcePath = [IO.Path]::Combine($root, $Source)',
+    '  $targetPath = [IO.Path]::Combine([IO.Path]::Combine($root, $Directory), $Name)',
+    '  $sourceItem = Get-TriageItem $sourcePath',
+    "  if ($null -eq $sourceItem) { Write-Warning ('Missing source: ' + $Source); return }",
+    "  if ($sourceItem.PSIsContainer -or ($sourceItem.Attributes -band [IO.FileAttributes]::ReparsePoint)) { throw ('Unsafe source: ' + $Source) }",
+    '  Test-TriageDirectory $Directory',
+    "  if ($null -ne (Get-TriageItem $targetPath)) { Write-Warning ('Destination already exists: ' + $targetPath); return }",
+    '  if ($Apply) {',
+    '    Test-TriageDirectory $Directory -Create',
+    '    # File.Move does not overwrite an existing destination or move into a directory.',
+    '    [IO.File]::Move($sourcePath, $targetPath)',
+    '  } else {',
+    "    Write-Output ('Would move: ' + $Source + ' -> ' + $targetPath)",
+    '  }',
+    '}'
   ];
-  for (const { file, destination, targetDir } of entries) {
-    const source = './' + file;
-    const target = './' + destination;
+  for (const { file, targetDir, cleanName } of entries) {
     pwshLines.push(
-      `if (-not (Test-Path -LiteralPath ${quote(source)} -PathType Leaf)) { Write-Warning ${quote('Missing source: ' + file)} }`,
-      `elseif (Test-Path -LiteralPath ${quote(target)}) { Write-Warning ${quote('Destination already exists: ' + destination)} }`,
-      `elseif ($Apply) { New-Item -ItemType Directory -Force -Path ${quote('./' + targetDir)} | Out-Null; Move-Item -LiteralPath ${quote(source)} -Destination ${quote(target)} -ErrorAction Stop }`,
-      `else { Write-Output ${quote('Would move: ' + file + ' -> ' + destination)} }`
+      `Invoke-TriageFile ${quote(file)} ${quote(targetDir)} ${quote(cleanName)}`
     );
   }
   return { entries, warnings, script: pwshLines.join('\n') };
