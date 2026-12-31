@@ -30,7 +30,7 @@ Open `http://localhost:3000`. Choose a tool, use the supplied sample or paste no
 - `index.css` — responsive desk styling.
 - `app.js` — local feature implementations and Web Audio logic.
 - `test_suite.js` — historical sample checks, not a complete production test suite.
-- `npm test` on the historical main branch contains a placeholder, not independently verified test coverage. A separate proposed regression fix is tracked in [draft pull request #1](https://github.com/Afnan-0206/SloanDesk/pull/1).
+- `npm test` runs the actual-source clutter-planning regressions introduced in [pull request #1](https://github.com/Afnan-0206/SloanDesk/pull/1). The generated script defaults to preview; it requires explicit `-Apply` to move files. These tests do not execute any generated PowerShell command.
 
 For basic local verification use `node --check app.js` and open the app at desktop/mobile widths; check every output and optional audio controls. The app is a demo, not an autonomous agent or a guarantee of safe script execution.
 
